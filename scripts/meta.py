@@ -30,12 +30,17 @@ def main(max_n: int, pause: float) -> None:
     for i, t in enumerate(todo, 1):
         try:
             info = yf.Ticker(t).get_info() or {}
-            meta.loc[t, FIELDS] = [info.get(f) for f in FIELDS]
+            vals = [info.get(f) for f in FIELDS]
+            if all(v is None for v in vals):
+                # Leere Antwort (Yahoo drosselt oft ohne Fehler): vorhandenen Eintrag NICHT überschreiben,
+                # sonst gelten Market Cap/Float als unbekannt und die Filter lassen alles durch (28.11.2026).
+                raise ValueError("leere Antwort")
+            meta.loc[t, FIELDS] = vals
             meta.loc[t, "fetched"] = date.today().isoformat()
             fails = 0
         except Exception as e:
             fails += 1
-            print(f"  {t}: {type(e).__name__}")
+            print(f"  {t}: {type(e).__name__} {e}")
             if "RateLimit" in type(e).__name__ or fails >= 5:
                 print("  Gedrosselt – Abbruch, Rest im nächsten Lauf")
                 break
