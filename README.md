@@ -101,30 +101,6 @@ Lokal: `export SHARADAR_API_KEY=…`, dann die drei Skripte nacheinander. Danach
 - Market Cap und Float gibt es nur mit heutigem Stand. Im Backtest dient `dollarvol30` als Ersatz.
 - yfinance ist inoffiziell. Bei Drosselung holt der nächste Lauf fehlende Titel nach.
 
-## Merkpunkte V4.2-Bericht
-
-- **Earnings-Sperre am Datenende (behoben 28.11.2026):** `earn_since(..., until=True)` in
-  `backtest/v42_report.py` zählte jeden Earnings-Termin nach dem letzten Kurstag als „nächster
-  Handelstag“. Die Sperre „1–2 Tage vor Earnings“ hat dadurch jedes Signal der letzten zwei
-  Kurstage verworfen (z. B. PLTR, NWL, EAT am 27.11.2026). Künftige Termine werden jetzt über
-  NYSE-Börsentage hinter dem Datenende gezählt (`_nyse_days`).
-- **Prüfen bei jedem Bericht:** Neue Datumsregeln immer auch am **letzten Kurstag** testen.
-  Daten jenseits des Kurskalenders (künftige Earnings, Feiertage) nie per `searchsorted` auf den
-  Kalender legen, ohne das Ende abzufangen. Signale des letzten Tages gegen eine Rechnung ohne die
-  neue Regel vergleichen; fehlen dort plötzlich alle, ist es ein Randfehler, kein Marktbild.
-
-- **Leere Yahoo-Antworten in `meta.csv` (behoben 28.11.2026):** Der *full*-Lauf vom 28.11.
-  holte 1.500 Einträge neu, Yahoo lieferte ohne Fehlermeldung leere Daten, und `scripts/meta.py`
-  überschrieb damit die alten Werte (Market Cap fehlte bei 1.514 statt 37 Titeln). Weil der Filter
-  „Market Cap > 300 Mio. / Float > 70 % oder unbekannt“ unbekannte Werte durchlässt, kamen
-  60 falsche Trades in den Bericht (CAGR 23,9 statt 25,8 %). Behoben: Einträge aus dem Stand vom
-  21.11. wiederhergestellt; `meta.py` wertet eine komplett leere Antwort jetzt als Fehler,
-  überschreibt nichts und bricht nach 5 in Folge ab.
-- **Prüfen nach jedem *full*-Lauf:** Anzahl Titel ohne `marketCap` in `data/meta.csv` (normal
-  ~40). Springt sie stark, ist es ein Datenfehler; dann nicht rechnen, sondern Einträge aus dem
-  vorigen Commit wiederherstellen. Springt die Tradezahl im Bericht ohne Regeländerung, zuerst
-  `git diff` auf `data/meta.csv` ansehen.
-
 ## Lokal
 
 ```bash
