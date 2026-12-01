@@ -13,12 +13,19 @@ indicator("System+ V4.2 Screener", overlay = false, max_bars_back = 500)
 // In Box: ATR % und 52W werden auf Hoehe der Oberkante geprueft (Kurs beim Breakout).
 // Prioritaet bei max. 3 Kaeufen pro Tag: niedrigstes ATR-Multiple zuerst.
 // Pine Screener rechnet nur mit den letzten 500 Tageskerzen. Zeitrahmen: 1D.
+// Zeitfenster (seit 01.12.2026): Breakout-Signale und Alarme erst in den letzten 15 Minuten vor
+// Handelsschluss (Entry zum Close wie im Backtest). Vorher und nach Schluss: Signal 2 ausgeblendet.
+// "In Box" (Beobachtungsliste vor Eroeffnung) ist davon nicht betroffen.
 
 // ---------- Eingaben ----------
 const string GF = "Filter"
 string scanMode = input.string("beides", "Signal",
      options = ["beides", "In Box", "Breakout heute"], group = GF)
 bool gateFilter = input.bool(true, "Nur Titel mit erfuellten Gates", group = GF)
+
+const string GT = "Zeitfenster"
+bool useWin = input.bool(true, "Breakout-Signale nur kurz vor Handelsschluss", group = GT)
+int winMin = input.int(15, "Minuten vor Handelsschluss", minval = 1, maxval = 390, group = GT)
 
 const string GB = "Pivot-Box (= Chart-Indikator)"
 int pivLen = input.int(3, "Pivot-Laenge", minval = 1, group = GB)
@@ -75,6 +82,16 @@ bool inBox = boxValid and close <= topNow and close >= botNow
 // Oberkante verbraucht, sobald Close > Oberkante und Close > SMA10
 if brkToday
     pUsedBar := pTopBar
+
+// ---------- Zeitfenster vor Handelsschluss ----------
+// Nur die heutige, laufende Tageskerze; Schluss laut Session (time_close), sonst 16:00 New York.
+const string NY = "America/New_York"
+bool barToday = year(time, NY) == year(timenow, NY) and month(time, NY) == month(timenow, NY)
+     and dayofmonth(time, NY) == dayofmonth(timenow, NY)
+int closeT = na(time_close) ? timestamp(NY, year(timenow, NY), month(timenow, NY), dayofmonth(timenow, NY), 16, 0) : time_close
+bool inWin = barToday and timenow >= closeT - winMin * 60000 and timenow < closeT
+bool winOk = not useWin or inWin
+bool brkSig = brkToday and winOk   // Breakout-Signal fuer Spalten und Alarme
 
 // ---------- Notbremse ----------
 [qC, qE200, qHi60, qS200, qS200p] = request.security(cbSym, "1D",
@@ -178,10 +195,10 @@ else if not revOk
 // ---------- Treffer ----------
 bool boxHit = switch scanMode
     "In Box" => inBox
-    "Breakout heute" => brkToday
-    => inBox or brkToday
+    "Breakout heute" => brkSig
+    => inBox or brkSig
 bool hit = boxHit and (not gateFilter or gatesOk)
-int signal = brkToday ? 2 : inBox ? 1 : 0
+int signal = brkSig ? 2 : inBox ? 1 : 0
 
 // Sortierung / Sizing
 float atrMult = (close - sma10) / atr
@@ -222,16 +239,17 @@ int untilEarn = f_untilEarn()
 bool preEarn = preEarnMax > 0 and not na(untilEarn) and untilEarn <= preEarnMax and not postEarn
 
 // ---------- Alarme ----------
-bool touch = boxValid and close[1] <= topNow and high >= topNow and gatesOk
-alertcondition(hit, "V4.2 Treffer", "System+ V4.2 Screener {{ticker}} {{close}}")
-alertcondition(brkToday and gatesOk, "V4.2 Breakout heute (Gates ok)",
+// Alle Alarme erst im Zeitfenster vor Handelsschluss
+bool touch = boxValid and close[1] <= topNow and high >= topNow and gatesOk and winOk
+alertcondition(hit and winOk, "V4.2 Treffer", "System+ V4.2 Screener {{ticker}} {{close}}")
+alertcondition(brkSig and gatesOk, "V4.2 Breakout heute (Gates ok)",
      "System+ V4.2 Breakout {{ticker}} {{close}}")
 alertcondition(touch, "V4.2 Oberkante intraday beruehrt (Gates ok)",
      "{{ticker}} beruehrt die Box-Oberkante")
 
 // ---------- Spalten ----------
 plot(hit ? 1 : 0, "Treffer (1/0)", display = display.data_window)
-plot(signal, "Signal (2 = Breakout, 1 = In Box)", display = display.data_window)
+plot(inWin ? 1 : 0, "Zeitfenster aktiv (1/0)", display = display.data_window)plot(signal, "Signal (2 = Breakout, 1 = In Box)", display = display.data_window)
 plot(gatesOk ? 1 : 0, "Gates ok (1/0)", display = display.data_window)
 plot(why, "Sperrgrund (0 ok, 1 ATR, 2/3 52W, 4 NB, 5/6 Umsatz)", display = display.data_window)
 plot(atrMult, "ATR-Multiple (Prioritaet)", display = display.data_window)

@@ -94,10 +94,13 @@ deshalb dieselbe Informationslage, nicht nur die Liste vor Börseneröffnung:
 
 1. **Vor Eröffnung:** Pine Screener `pine/systemplus_v42_screener.pine`, Signal „In Box“ →
    Beobachtungsliste (nur Orientierung, keine Vorauswahl).
-2. **Kurz vor Schluss, 15:40–15:45 New York** (MEZ meist 21:40–21:45; Ende März und Ende
-   Oktober/Anfang November je ca. 1 Woche eine Stunde früher wegen der Zeitumstellung): Pine
-   Screener erneut, Signal „Breakout heute“, auf dem ganzen Universum. Er rechnet dann mit der
-   laufenden Tageskerze: neue Pivot-Tiefs, ATR und 52W-Abstand zum aktuellen Kurs.
+2. **Kurz vor Schluss:** Pine Screener kurz vor 15:45 New York starten (MEZ meist 21:45; Ende März
+   und Ende Oktober/Anfang November je ca. 1 Woche eine Stunde früher wegen der Zeitumstellung),
+   Signal „Breakout heute“, ganzes Universum. **Zeitfenster im Screener (seit 01.12.2026):**
+   Breakout-Signale, Treffer und Alarme erst in den letzten 15 Minuten vor Handelsschluss
+   (Eingabe „Minuten vor Handelsschluss“, Schluss laut Session, sonst 16:00 New York); vorher und
+   nach Schluss bleibt Signal 2 leer. Spalte „Zeitfenster aktiv (1/0)“ zeigt den Zustand. Der
+   Screener rechnet mit der laufenden Tageskerze: neue Pivot-Tiefs, ATR, 52W-Abstand zum aktuellen Kurs.
 3. **Prüfung im Chart-Indikator** `pine/systemplus_v42.pine` (verbindlich), Earnings-Sperre
    0–5 Tage nach / 1–2 Tage vor Earnings beachten, max. 3 Käufe nach niedrigstem ATR-Multiple.
 4. **Entry zum Schluss.** MOC-Orders: Annahmeschluss NYSE 15:50, Nasdaq 15:55 New York.
