@@ -87,6 +87,30 @@ Spalten: bereinigtes OHLCV, `raw_close`, `raw_volume`, `bar_no`, `avgvol30`, `do
   vorigen Commit wiederherstellen. Springt die Tradezahl im Bericht ohne Regeländerung, zuerst
   `git diff` auf `data/meta.csv` ansehen.
 
+## Live-Ablauf V4.2 (ab 01.12.2026, „Weg 1“)
+
+Der Backtest entscheidet mit dem **Schlusskurs des Breakout-Tages** (Box, Gates, Signal). Live gilt
+deshalb dieselbe Informationslage, nicht nur die Liste vor Börseneröffnung:
+
+1. **Vor Eröffnung:** Pine Screener `pine/systemplus_v42_screener.pine`, Signal „In Box“ →
+   Beobachtungsliste (nur Orientierung, keine Vorauswahl).
+2. **Kurz vor Schluss, 15:40–15:45 New York** (MEZ meist 21:40–21:45; Ende März und Ende
+   Oktober/Anfang November je ca. 1 Woche eine Stunde früher wegen der Zeitumstellung): Pine
+   Screener erneut, Signal „Breakout heute“, auf dem ganzen Universum. Er rechnet dann mit der
+   laufenden Tageskerze: neue Pivot-Tiefs, ATR und 52W-Abstand zum aktuellen Kurs.
+3. **Prüfung im Chart-Indikator** `pine/systemplus_v42.pine` (verbindlich), Earnings-Sperre
+   0–5 Tage nach / 1–2 Tage vor Earnings beachten, max. 3 Käufe nach niedrigstem ATR-Multiple.
+4. **Entry zum Schluss.** MOC-Orders: Annahmeschluss NYSE 15:50, Nasdaq 15:55 New York.
+
+Warum: Nur mit der Liste vor Eröffnung wären 165 von 676 Backtest-Trades nicht handelbar gewesen
+(Stand 30.11.2026): 110× wird die Box erst am Breakout-Tag gültig (neues Pivot-Tief hebt die
+Unterkante), 74× 52W- bzw. 34× ATR-Gate an der Oberkante verfehlt, Rest Universum/Box. Mit nur
+der Vorab-Liste: CAGR 20,8 statt 25,5 %, Max. DD −25,2 statt −17,0 %.
+
+Offen: Prüfen, ob der Pine Screener tagsüber wirklich mit der laufenden Kerze und Echtzeitdaten
+rechnet (ohne Echtzeit-Abo für NYSE/Nasdaq ggf. verzögert). Dazu Treffer des Laufs vor Schluss
+gegen die Backtest-Signale desselben Tages vergleichen.
+
 ## Lokal
 
 ```bash
