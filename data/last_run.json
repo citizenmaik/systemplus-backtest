@@ -1,15 +1,12 @@
 {
-  "files_written": 111,
-  "files_unchanged": 424,
+  "files_written": 1,
+  "files_unchanged": 534,
   "files_removed": 0,
-  "rows": 5494792,
+  "rows": 5494793,
   "tickers": 2894,
   "mode": "incremental",
-  "refetched": [
-    "CBSH",
-    "TRUG"
-  ],
+  "refetched": [],
   "no_data": 5,
   "last_date": "2026-11-30",
-  "run_utc": "2026-12-01T05:46:08+00:00"
+  "run_utc": "2026-12-01T11:00:55+00:00"
 }
