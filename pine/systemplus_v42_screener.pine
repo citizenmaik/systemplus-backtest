@@ -16,6 +16,8 @@ indicator("System+ V4.2 Screener", overlay = false, max_bars_back = 500)
 // Zeitfenster (seit 01.12.2026): Breakout-Signale und Alarme erst in den letzten 15 Minuten vor
 // Handelsschluss (Entry zum Close wie im Backtest). Vorher und nach Schluss: Signal 2 ausgeblendet.
 // "In Box" (Beobachtungsliste vor Eroeffnung) ist davon nicht betroffen.
+// Universumsfilter (seit 02.12.2026): Kurs > 5, Ø-Vol 30 T > 1 Mio., Market Cap > 300 Mio., Float > 70 %
+// -> ein Index wie NASDAQ Composite reicht als Liste (Watchlists sind auf 1000 Titel begrenzt).
 
 // ---------- Eingaben ----------
 const string GF = "Filter"
@@ -26,6 +28,14 @@ bool gateFilter = input.bool(true, "Nur Titel mit erfuellten Gates", group = GF)
 const string GT = "Zeitfenster"
 bool useWin = input.bool(true, "Breakout-Signale nur kurz vor Handelsschluss", group = GT)
 int winMin = input.int(15, "Minuten vor Handelsschluss", minval = 1, maxval = 390, group = GT)
+
+const string GU = "Universum (= Backtest)"
+bool useUni = input.bool(true, "Universumsfilter anwenden", group = GU,
+     tooltip = "Noetig, wenn als Liste ein Index (z. B. NASDAQ Composite) statt der Universum-Watchlist gewaehlt ist.")
+float uniPx = input.float(5.0, "Min. Kurs", group = GU)
+float uniVol = input.float(1.0, "Min. Ø-Volumen 30 T (Mio. Stueck)", step = 0.1, group = GU)
+float uniMcap = input.float(300.0, "Min. Market Cap (Mio. USD)", step = 50, group = GU)
+float uniFloat = input.float(70.0, "Min. Float %", step = 5, group = GU)
 
 const string GB = "Pivot-Box (= Chart-Indikator)"
 int pivLen = input.int(3, "Pivot-Laenge", minval = 1, group = GB)
@@ -175,15 +185,26 @@ bool w52Ok = not na(off52Ref) and off52Ref <= -w52Min and off52Ref >= -w52Max
 bool cbBlock = cbOn and cbMode == "kein Entry"
 bool cbOk = not cbBlock
 float riskNow = cbOn and not cbBlock ? cbRiskPct : riskPct
-bool gatesOk = atrOk and w52Ok and cbOk and revOk
+// Universum wie im Backtest (seit 02.12.2026), damit ein Index (z. B. NASDAQ Composite) als Liste reicht:
+// Kurs > 5, Ø-Volumen 30 T > 1 Mio. Stueck, Market Cap > 300 Mio. (unbekannt = ok), Float > 70 % (unbekannt = ok)
+float avgVol30 = ta.sma(volume, 30)
+float shTot = syminfo.shares_outstanding_total
+float shFlt = syminfo.shares_outstanding_float
+float mcapM = na(shTot) ? na : close * shTot / 1e6
+float fltPct = na(shTot) or na(shFlt) or shTot <= 0 ? na : 100 * shFlt / shTot
+bool uniOk = not useUni or (close > uniPx and avgVol30 > uniVol * 1e6
+     and (na(mcapM) or mcapM > uniMcap) and (na(fltPct) or fltPct > uniFloat))
+bool gatesOk = uniOk and atrOk and w52Ok and cbOk and revOk
 
 // Sperrgrund als Zahl (Pine Screener kann keine Texte als Spalte zeigen)
 // 0 = alle Gates ok, 1 = ATR % ausserhalb, 2 = zu nah am 52W-Hoch,
 // 3 = zu weit unter 52W-Hoch, 4 = Notbremse (nur Modus kein Entry),
 // 5 = Umsatz nicht beschleunigt,
-// 6 = keine Umsatzdaten
+// 6 = keine Umsatzdaten, 7 = ausserhalb Universum (Kurs, Volumen, Market Cap, Float)
 int why = 0
-if not atrOk
+if not uniOk
+    why := 7
+else if not atrOk
     why := 1
 else if not w52Ok
     why := na(off52Ref) or off52Ref > -w52Min ? 2 : 3
@@ -250,7 +271,9 @@ plot(hit ? 1 : 0, "Treffer (1/0)", display = display.data_window)
 plot(inWin ? 1 : 0, "Zeitfenster aktiv (1/0)", display = display.data_window)
 plot(signal, "Signal (2 = Breakout, 1 = In Box)", display = display.data_window)
 plot(gatesOk ? 1 : 0, "Gates ok (1/0)", display = display.data_window)
-plot(why, "Sperrgrund (0 ok, 1 ATR, 2/3 52W, 4 NB, 5/6 Umsatz)", display = display.data_window)
+plot(why, "Sperrgrund (0 ok, 1 ATR, 2/3 52W, 4 NB, 5/6 Umsatz, 7 Universum)", display = display.data_window)
+plot(mcapM, "Market Cap Mio.", display = display.data_window)
+plot(avgVol30 / 1e6, "Ø-Volumen 30 T Mio.", display = display.data_window)
 plot(atrMult, "ATR-Multiple (Prioritaet)", display = display.data_window)
 plot(slPct, "SL-Abstand %", display = display.data_window)
 plot(atrPctRef, "ATR %", display = display.data_window)
