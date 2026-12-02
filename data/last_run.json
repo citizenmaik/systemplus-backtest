@@ -1,12 +1,17 @@
 {
-  "files_written": 1,
-  "files_unchanged": 534,
+  "files_written": 222,
+  "files_unchanged": 318,
   "files_removed": 0,
-  "rows": 5494793,
+  "rows": 5497681,
   "tickers": 2894,
   "mode": "incremental",
-  "refetched": [],
+  "refetched": [
+    "CBSH",
+    "SCNI",
+    "SNDK",
+    "TRUG"
+  ],
   "no_data": 5,
-  "last_date": "2026-11-30",
-  "run_utc": "2026-12-01T11:00:55+00:00"
+  "last_date": "2026-12-01",
+  "run_utc": "2026-12-02T05:45:49+00:00"
 }
