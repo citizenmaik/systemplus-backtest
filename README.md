@@ -99,7 +99,10 @@ deshalb dieselbe Informationslage, nicht nur die Liste vor Börseneröffnung:
    Signal „Breakout heute“, ganzes Universum. **Zeitfenster im Screener (seit 01.12.2026):**
    Breakout-Signale, Treffer und Alarme erst in den letzten 15 Minuten vor Handelsschluss
    (Eingabe „Minuten vor Handelsschluss“, Schluss laut Session, sonst 16:00 New York); vorher und
-   nach Schluss bleibt Signal 2 leer. Spalte „Zeitfenster aktiv (1/0)“ zeigt den Zustand. Der
+   nach Schluss bleibt Signal 2 leer. Spalte „Zeitfenster aktiv (1/0)“ zeigt den Zustand.
+   Push-Alarm alternativ im Chart-Indikator `systemplus_v42.pine`: Bedingung „V4.2 Entry vor
+   Handelsschluss“ (seit 02.12.2026), Intervall 1D, Auslösung „Einmal pro Bar“. „V4.2 Entry“
+   löst erst nach Kerzenschluss aus und ist für den Entry zu spät. Der
    Screener rechnet mit der laufenden Tageskerze: neue Pivot-Tiefs, ATR, 52W-Abstand zum aktuellen Kurs.
 3. **Prüfung im Chart-Indikator** `pine/systemplus_v42.pine` (verbindlich), Earnings-Sperre
    0–5 Tage nach / 1–2 Tage vor Earnings beachten, max. 3 Käufe nach niedrigstem ATR-Multiple.

@@ -10,6 +10,7 @@ indicator("System+ V4.2", overlay = true, max_bars_back = 600,
 // (eigene Rechnung aus 6 Quartalen; fehlen sie, z. B. nach IPO: TV-Wachstumsrate, Anzeige "(TV)"; seit 01.11.2026),
 // kein Entry 0-5 Handelstage nach Earnings (Tag 0 = erste Kerze mit den Zahlen; seit 31.10.2026),
 // kein Entry 1-2 Handelstage vor dem naechsten Earnings-Reaktionstag (seit 22.11.2026).
+// Alarm "V4.2 Entry vor Handelsschluss": Entry auf offener Kerze, nur in den letzten 15 Min. (seit 02.12.2026).
 // Notbremse QQQE sperrt nicht mehr: bei aktiver Notbremse 0.5 % statt 1 % Risiko.
 // Universum (TV-Screener): Kurs > 5, Market Cap > 300 Mio, Volumen 30T > 1 Mio, Float > 70 %.
 // Exits M2: SL = SMA10 Entry-Tag, vor 1R Close < SMA10 alles raus,
@@ -584,6 +585,14 @@ const string GA = "Alarme (alert)"
 bool alTouch = input.bool(true, "Oberkante beruehrt (intraday, einmal pro Kerze)", group = GA)
 bool alTrade = input.bool(false, "Entry / Exit / gesperrt (zum Kerzenschluss)", group = GA)
 bool alMa = input.bool(false, "Intraday unter Exit-MA", group = GA)
+int winMin = input.int(15, "Entry-Alarm: Minuten vor Handelsschluss", minval = 1, maxval = 390, group = GA,
+     tooltip = "Fuer den Alarm \"V4.2 Entry vor Handelsschluss\": loest nur in den letzten x Minuten der heutigen Tageskerze aus (Entry zum Close wie im Backtest).")
+// Zeitfenster: heutige, laufende Tageskerze; Schluss laut Session (time_close), sonst 16:00 New York
+const string NY = "America/New_York"
+bool barToday = year(time, NY) == year(timenow, NY) and month(time, NY) == month(timenow, NY)
+     and dayofmonth(time, NY) == dayofmonth(timenow, NY)
+int closeT = na(time_close) ? timestamp(NY, year(timenow, NY), month(timenow, NY), dayofmonth(timenow, NY), 16, 0) : time_close
+bool inWin = barToday and timenow >= closeT - winMin * 60000 and timenow < closeT
 if alTrade and msgs.size() > 0
     alert(msgs.join("\n"), alert.freq_once_per_bar_close)
 bool touch = boxValid and close[1] <= pTop and high >= pTop
@@ -596,5 +605,7 @@ if alMa and maWarn and not exitNow
 alertcondition(maWarn and not exitNow, "V4.2 Warnung Exit-MA intraday",
      "{{ticker}} intraday unter der Exit-MA (SMA10/SMA20) – Close pruefen")
 alertcondition(entryNow, "V4.2 Entry", "System+ V4.2 Entry {{ticker}} {{close}}")
+alertcondition(entryPre and inWin, "V4.2 Entry vor Handelsschluss",
+     "System+ V4.2 Entry vor Schluss {{ticker}} {{close}} – Close pruefen")
 alertcondition(exitNow, "V4.2 Exit komplett", "System+ V4.2 Exit {{ticker}} {{close}}")
 alertcondition(touch, "V4.2 Oberkante beruehrt", "{{ticker}} beruehrt die Box-Oberkante")
