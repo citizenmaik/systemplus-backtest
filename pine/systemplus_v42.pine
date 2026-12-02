@@ -11,6 +11,7 @@ indicator("System+ V4.2", overlay = true, max_bars_back = 600,
 // kein Entry 0-5 Handelstage nach Earnings (Tag 0 = erste Kerze mit den Zahlen; seit 31.10.2026),
 // kein Entry 1-2 Handelstage vor dem naechsten Earnings-Reaktionstag (seit 22.11.2026).
 // Alarm "V4.2 Entry vor Handelsschluss": Entry auf offener Kerze, nur in den letzten 15 Min. (seit 02.12.2026).
+// Alarme: Standard nur noch Entry vor Handelsschluss; Tabelle zeigt bei offener Position die Zeile "Position" (Stueck | Wert | SL).
 // Notbremse QQQE sperrt nicht mehr: bei aktiver Notbremse 0.5 % statt 1 % Risiko.
 // Universum (TV-Screener): Kurs > 5, Market Cap > 300 Mio, Volumen 30T > 1 Mio, Float > 70 %.
 // Exits M2: SL = SMA10 Entry-Tag, vor 1R Close < SMA10 alles raus,
@@ -481,6 +482,10 @@ if showTable and barstate.islast
         trTip += " | " + str.tostring(tr.shares, "0.0") + " Stueck"
         trTip += brk and aboveMa ? "\nNeuer Breakout heute ignoriert (Position offen)" : ""
         r := f_row(r, "Trade", trTxt, ok, sz, trTip)
+        // Stueckzahl sichtbar (Tooltip ist auf dem Handy nicht erreichbar)
+        float shOpen = tr.shares * tr.rem
+        string pTxt = str.tostring(shOpen, "0.0") + " St | " + str.tostring(shOpen * tr.entry, "#") + " $ | SL " + str.tostring(tr.stop, mt)
+        r := f_row(r, "Position", pTxt, neu, sz, "Entry " + str.tostring(tr.entry, mt) + " | Risiko " + str.tostring(shOpen * tr.risk, "#") + " $")
         float nowPct = 100 * (close / tr.entry - 1)
         float nowR = (close - tr.entry) / tr.risk
         r := f_row(r, "Stand", f_sgn(nowPct, "0.0") + " % | " + f_sgn(nowR, "0.0") + " R",
@@ -580,9 +585,11 @@ if showTable and barstate.islast
         r := f_row(r, "Earnings", eTxt, (postEarn or preEarn) and useEarn ? bad : neu, sz, eTip)
 
 // ---------- Alarme ----------
-// Fuer "Any alert() function call": nur die eingeschalteten Meldungen loesen aus
+// Fuer "Any alert() function call": nur die eingeschalteten Meldungen loesen aus.
+// Standard (seit 02.12.2026): nur Entry vor Handelsschluss, alle anderen Meldungen aus.
 const string GA = "Alarme (alert)"
-bool alTouch = input.bool(true, "Oberkante beruehrt (intraday, einmal pro Kerze)", group = GA)
+bool alEntry = input.bool(true, "Entry vor Handelsschluss (letzte x Min., einmal pro Kerze)", group = GA)
+bool alTouch = input.bool(false, "Oberkante beruehrt (intraday, einmal pro Kerze)", group = GA)
 bool alTrade = input.bool(false, "Entry / Exit / gesperrt (zum Kerzenschluss)", group = GA)
 bool alMa = input.bool(false, "Intraday unter Exit-MA", group = GA)
 int winMin = input.int(15, "Entry-Alarm: Minuten vor Handelsschluss", minval = 1, maxval = 390, group = GA,
@@ -593,6 +600,10 @@ bool barToday = year(time, NY) == year(timenow, NY) and month(time, NY) == month
      and dayofmonth(time, NY) == dayofmonth(timenow, NY)
 int closeT = na(time_close) ? timestamp(NY, year(timenow, NY), month(timenow, NY), dayofmonth(timenow, NY), 16, 0) : time_close
 bool inWin = barToday and timenow >= closeT - winMin * 60000 and timenow < closeT
+if alEntry and entryPre and inWin
+    alert(syminfo.ticker + " ENTRY vor Schluss " + str.tostring(close, format.mintick) + " | SL (SMA10) " +
+         str.tostring(sma10, format.mintick) + " | ATR-Multiple " + str.tostring(atrMult, "0.00") + " – Close pruefen",
+         alert.freq_once_per_bar)
 if alTrade and msgs.size() > 0
     alert(msgs.join("\n"), alert.freq_once_per_bar_close)
 bool touch = boxValid and close[1] <= pTop and high >= pTop

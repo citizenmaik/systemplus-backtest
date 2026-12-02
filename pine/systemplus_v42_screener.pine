@@ -239,13 +239,11 @@ int untilEarn = f_untilEarn()
 bool preEarn = preEarnMax > 0 and not na(untilEarn) and untilEarn <= preEarnMax and not postEarn
 
 // ---------- Alarme ----------
-// Alle Alarme erst im Zeitfenster vor Handelsschluss
-bool touch = boxValid and close[1] <= topNow and high >= topNow and gatesOk and winOk
-alertcondition(hit and winOk, "V4.2 Treffer", "System+ V4.2 Screener {{ticker}} {{close}}")
-alertcondition(brkSig and gatesOk, "V4.2 Breakout heute (Gates ok)",
-     "System+ V4.2 Breakout {{ticker}} {{close}}")
-alertcondition(touch, "V4.2 Oberkante intraday beruehrt (Gates ok)",
-     "{{ticker}} beruehrt die Box-Oberkante")
+// Nur ein Alarm (seit 02.12.2026): Entry = Breakout heute, alle Gates ok, keine Earnings-Sperre,
+// nur im Zeitfenster vor Handelsschluss. Box-Treffer und Oberkante-Beruehrung loesen nicht mehr aus.
+bool entryAlert = brkSig and gatesOk and not postEarn and not preEarn
+alertcondition(entryAlert, "V4.2 Entry vor Handelsschluss",
+     "System+ V4.2 Entry vor Schluss {{ticker}} {{close}} – im Chart pruefen")
 
 // ---------- Spalten ----------
 plot(hit ? 1 : 0, "Treffer (1/0)", display = display.data_window)

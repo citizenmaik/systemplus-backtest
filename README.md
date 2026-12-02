@@ -102,7 +102,10 @@ deshalb dieselbe Informationslage, nicht nur die Liste vor Börseneröffnung:
    nach Schluss bleibt Signal 2 leer. Spalte „Zeitfenster aktiv (1/0)“ zeigt den Zustand.
    Push-Alarm alternativ im Chart-Indikator `systemplus_v42.pine`: Bedingung „V4.2 Entry vor
    Handelsschluss“ (seit 02.12.2026), Intervall 1D, Auslösung „Einmal pro Bar“. „V4.2 Entry“
-   löst erst nach Kerzenschluss aus und ist für den Entry zu spät. Der
+   löst erst nach Kerzenschluss aus und ist für den Entry zu spät.
+   Seit 02.12.2026 gehen nur Entry-Alarme durch: im Chart-Indikator ist bei „Any alert() function
+   call“ standardmäßig nur „Entry vor Handelsschluss“ an (Oberkante berührt aus), im Screener gibt es
+   nur noch den Alarm „V4.2 Entry vor Handelsschluss“ (Breakout + Gates + keine Earnings-Sperre). Der
    Screener rechnet mit der laufenden Tageskerze: neue Pivot-Tiefs, ATR, 52W-Abstand zum aktuellen Kurs.
 3. **Prüfung im Chart-Indikator** `pine/systemplus_v42.pine` (verbindlich), Earnings-Sperre
    0–5 Tage nach / 1–2 Tage vor Earnings beachten, max. 3 Käufe nach niedrigstem ATR-Multiple.
