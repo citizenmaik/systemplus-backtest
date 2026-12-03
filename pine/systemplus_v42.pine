@@ -596,10 +596,18 @@ int winMin = input.int(15, "Entry-Alarm: Minuten vor Handelsschluss", minval = 1
      tooltip = "Fuer den Alarm \"V4.2 Entry vor Handelsschluss\": loest nur in den letzten x Minuten der heutigen Tageskerze aus (Entry zum Close wie im Backtest).")
 // Zeitfenster: heutige, laufende Tageskerze; Schluss laut Session (time_close), sonst 16:00 New York
 const string NY = "America/New_York"
-bool barToday = year(time, NY) == year(timenow, NY) and month(time, NY) == month(timenow, NY)
-     and dayofmonth(time, NY) == dayofmonth(timenow, NY)
-int closeT = na(time_close) ? timestamp(NY, year(timenow, NY), month(timenow, NY), dayofmonth(timenow, NY), 16, 0) : time_close
+// Robust (seit 03.12.2026): keine Annahme, zu welcher Uhrzeit TradingView die Tageskerze beginnen/enden laesst.
+// Heutige Kerze = letzte Kerze, die vor weniger als 24 h begonnen hat. Schluss = 16:00 New York,
+// ausser time_close liegt heute zwischen 12 und 16 Uhr New York (verkuerzter Handelstag).
+f_closeNY() =>
+    int dflt = timestamp(NY, year(timenow, NY), month(timenow, NY), dayofmonth(timenow, NY), 16, 0)
+    int tc = time_close
+    bool tcOk = not na(tc) and tc > timenow and tc - timenow < 8 * 3600000 and hour(tc, NY) >= 12 and hour(tc, NY) <= 16
+    tcOk ? tc : dflt
+int closeT = f_closeNY()
+bool barToday = barstate.islast and timenow - time < 86400000
 bool inWin = barToday and timenow >= closeT - winMin * 60000 and timenow < closeT
+float minToClose = barstate.islast ? (closeT - timenow) / 60000.0 : na
 if alEntry and entryPre and inWin
     alert(syminfo.ticker + " ENTRY vor Schluss " + str.tostring(close, format.mintick) + " | SL (SMA10) " +
          str.tostring(sma10, format.mintick) + " | ATR-Multiple " + str.tostring(atrMult, "0.00") + " – Close pruefen",
