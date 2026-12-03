@@ -11,6 +11,7 @@ indicator("System+ V4.2", overlay = true, max_bars_back = 600,
 // kein Entry 0-5 Handelstage nach Earnings (Tag 0 = erste Kerze mit den Zahlen; seit 31.10.2026),
 // kein Entry 1-2 Handelstage vor dem naechsten Earnings-Reaktionstag (seit 22.11.2026).
 // Alarm "V4.2 Entry vor Handelsschluss": Entry auf offener Kerze, nur in den letzten 15 Min. (seit 02.12.2026).
+// Pine Screener: nur die Spalte "Entry" (uebrige Plots ohne Datenfenster, seit 03.12.2026).
 // Alarme: Standard nur noch Entry vor Handelsschluss; Tabelle zeigt bei offener Position die Zeile "Position" (Stueck | Wert | SL).
 // Notbremse QQQE sperrt nicht mehr: bei aktiver Notbremse 0.5 % statt 1 % Risiko.
 // Universum (TV-Screener): Kurs > 5, Market Cap > 300 Mio, Volumen 30T > 1 Mio, Float > 70 %.
@@ -417,9 +418,9 @@ if barstate.islast
 plotshape(entryNow and not postEarn and not preEarn, "Entry", shape.triangleup, location.belowbar, color.green,
      size = size.tiny)
 plotshape(entryNow and (postEarn or preEarn), "Entry nahe Earnings", shape.triangleup, location.belowbar,
-     color.orange, size = size.tiny)
+     color.orange, size = size.tiny, display = display.all - display.data_window)
 plotshape(entryPre, "Entry vorlaeufig (Kerze offen)", shape.triangleup, location.belowbar,
-     color.new(color.green, 55), size = size.tiny)
+     color.new(color.green, 55), size = size.tiny, display = display.all - display.data_window)
 // Vorschau-Linien auf offener Kerze; Pine verwirft sie bei jedem Tick (Rollback) und beim Close
 if entryPre
     float pRisk = close - sma10
@@ -429,11 +430,11 @@ if entryPre
          style = line.style_dashed)
     line.new(bar_index, close + pRisk, bar_index + 3, close + pRisk,
          color = color.new(color.green, 40), style = line.style_dotted)
-plotshape(exitNow, "Exit", shape.triangledown, location.abovebar, color.red, size = size.tiny)
+plotshape(exitNow, "Exit", shape.triangledown, location.abovebar, color.red, size = size.tiny, display = display.all - display.data_window)
 plotshape(maWarn and not exitNow, "Warnung intraday unter Exit-MA", shape.triangledown,
-     location.abovebar, color.new(color.red, 55), size = size.tiny)
-plot(showMAs ? sma10 : na, "SMA10", color.orange)
-plot(showMAs ? sma20 : na, "SMA20", color.blue)
+     location.abovebar, color.new(color.red, 55), size = size.tiny, display = display.all - display.data_window)
+plot(showMAs ? sma10 : na, "SMA10", color.orange, display = display.all - display.data_window)
+plot(showMAs ? sma20 : na, "SMA20", color.blue, display = display.all - display.data_window)
 
 // ---------- Tabelle (kompakt, Details im Tooltip) ----------
 var table tb = na
