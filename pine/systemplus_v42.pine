@@ -10,9 +10,9 @@ indicator("System+ V4.2", overlay = true, max_bars_back = 600,
 // (eigene Rechnung aus 6 Quartalen; fehlen sie, z. B. nach IPO: TV-Wachstumsrate, Anzeige "(TV)"; seit 01.11.2026),
 // kein Entry 0-5 Handelstage nach Earnings (Tag 0 = erste Kerze mit den Zahlen; seit 31.10.2026),
 // kein Entry 1-2 Handelstage vor dem naechsten Earnings-Reaktionstag (seit 22.11.2026).
-// Alarm "V4.2 Entry vor Handelsschluss": Entry auf offener Kerze, nur in den letzten 15 Min. (seit 02.12.2026).
 // Pine Screener: nur die Spalte "Entry" (uebrige Markierungen als Labels, Option "MAs zeigen" entfernt; seit 03.12.2026).
-// Alarme: Standard nur noch Entry vor Handelsschluss; Tabelle zeigt bei offener Position die Zeile "Position" (Stueck | Wert | SL).
+// Alarme (seit 04.12.2026): Entry, Exit 1 (SMA10), Exit 2 (SMA20) ueber die ganze Handelszeit, je einmal pro Tag.
+// Tabelle zeigt bei offener Position die Zeile "Position" (Stueck | Wert | SL).
 // Notbremse QQQE sperrt nicht mehr: bei aktiver Notbremse 0.5 % statt 1 % Risiko.
 // Universum (TV-Screener): Kurs > 5, Market Cap > 300 Mio, Volumen 30T > 1 Mio, Float > 70 %.
 // Exits M2: SL = SMA10 Entry-Tag, vor 1R Close < SMA10 alles raus,
@@ -589,46 +589,56 @@ if showTable and barstate.islast
         r := f_row(r, "Earnings", eTxt, (postEarn or preEarn) and useEarn ? bad : neu, sz, eTip)
 
 // ---------- Alarme ----------
-// Fuer "Any alert() function call": nur die eingeschalteten Meldungen loesen aus.
-// Standard (seit 02.12.2026): nur Entry vor Handelsschluss, alle anderen Meldungen aus.
+// Seit 04.12.2026: drei Meldungen ueber die ganze Handelszeit, ohne Zeitfenster.
+// Einrichten: Alarm auf der Watchlist, Bedingung "System+ V4.2" -> "Any alert() function call",
+// Intervall 1D. Jede Meldung kommt hoechstens einmal pro Titel und Tag (varip-Sperre).
+//   Entry  : Kurs ueber der Box-Oberkante, ueber SMA10, alle Gates ok, keine offene Position
+//   Exit 1 : offene Position, Kurs < SMA10 (vor 1R: Fail 100 %, ab 1R: TP1 40 %)
+//   Exit 2 : offene Position, Kurs < SMA20 (nach TP1: Rest; vorher 100 %)
+// Alle drei sind Hinweise auf der laufenden Kerze; verbindlich ist der Schlusskurs (M2).
+// Exits beziehen sich auf die Position, die der Indikator selbst fuehrt (System-Trade), nicht auf das Depot.
 const string GA = "Alarme (alert)"
-bool alEntry = input.bool(true, "Entry vor Handelsschluss (letzte x Min., einmal pro Kerze)", group = GA)
-bool alTouch = input.bool(false, "Oberkante beruehrt (intraday, einmal pro Kerze)", group = GA)
+bool alEntry = input.bool(true, "Entry (intraday)", group = GA)
+bool alX1 = input.bool(true, "Exit 1: Kurs < SMA10 (TP1 40 % / Fail 100 %)", group = GA)
+bool alX2 = input.bool(true, "Exit 2: Kurs < SMA20 (TP2 Rest / 100 %)", group = GA)
+bool alTouch = input.bool(false, "Oberkante beruehrt (intraday)", group = GA)
 bool alTrade = input.bool(false, "Entry / Exit / gesperrt (zum Kerzenschluss)", group = GA)
-bool alMa = input.bool(false, "Intraday unter Exit-MA", group = GA)
-int winMin = input.int(15, "Entry-Alarm: Minuten vor Handelsschluss", minval = 1, maxval = 390, group = GA,
-     tooltip = "Fuer den Alarm \"V4.2 Entry vor Handelsschluss\": loest nur in den letzten x Minuten der heutigen Tageskerze aus (Entry zum Close wie im Backtest).")
-// Zeitfenster: heutige, laufende Tageskerze; Schluss laut Session (time_close), sonst 16:00 New York
-const string NY = "America/New_York"
-// Robust (seit 03.12.2026): keine Annahme, zu welcher Uhrzeit TradingView die Tageskerze beginnen/enden laesst.
-// Heutige Kerze = letzte Kerze, die vor weniger als 24 h begonnen hat. Schluss = 16:00 New York,
-// ausser time_close liegt heute zwischen 12 und 16 Uhr New York (verkuerzter Handelstag).
-f_closeNY() =>
-    int dflt = timestamp(NY, year(timenow, NY), month(timenow, NY), dayofmonth(timenow, NY), 16, 0)
-    int tc = time_close
-    bool tcOk = not na(tc) and tc > timenow and tc - timenow < 8 * 3600000 and hour(tc, NY) >= 12 and hour(tc, NY) <= 16
-    tcOk ? tc : dflt
-int closeT = f_closeNY()
-bool barToday = barstate.islast and timenow - time < 86400000
-bool inWin = barToday and timenow >= closeT - winMin * 60000 and timenow < closeT
-float minToClose = barstate.islast ? (closeT - timenow) / 60000.0 : na
-if alEntry and entryPre and inWin
-    alert(syminfo.ticker + " ENTRY vor Schluss " + str.tostring(close, format.mintick) + " | SL (SMA10) " +
-         str.tostring(sma10, format.mintick) + " | ATR-Multiple " + str.tostring(atrMult, "0.00") + " – Close pruefen",
-         alert.freq_once_per_bar)
+
+// Exit-Bedingungen auf der laufenden Kerze (Stand der Position vom Vortag)
+bool hasPos = not na(tr) and bar_index > tr.bar
+bool r1Now = hasPos and (tr.r1 or high >= tr.entry + tr.risk)
+bool exit1 = hasPos and not tr.tp1 and close < sma10
+bool exit2 = hasPos and close < sma20
+string x1Txt = r1Now ? "TP1 40 %" : "Fail 100 %"
+string x2Txt = hasPos and tr.tp1 ? "TP2 Rest" : "100 %"
+
+// Sperre: jede Meldung einmal pro Titel und Tag (varip bleibt ueber Ticks erhalten)
+varip int sentE = na
+varip int sentX1 = na
+varip int sentX2 = na
+if liveBar
+    string mt0 = format.mintick
+    if alEntry and entryPre and (na(sentE) or sentE != time)
+        sentE := time
+        alert(syminfo.ticker + " ENTRY " + str.tostring(close, mt0) + " | Oberkante " + str.tostring(pTop, mt0) +
+             " | SL (SMA10) " + str.tostring(sma10, mt0) + " | ATR-Multiple " + str.tostring(atrMult, "0.00") +
+             " | Stueck " + str.tostring(f_shares(close, sma10), "0.0") + " – Close pruefen", alert.freq_all)
+    if alX1 and exit1 and (na(sentX1) or sentX1 != time)
+        sentX1 := time
+        alert(syminfo.ticker + " EXIT 1 (" + x1Txt + ") Kurs " + str.tostring(close, mt0) + " < SMA10 " +
+             str.tostring(sma10, mt0) + " – Close pruefen", alert.freq_all)
+    if alX2 and exit2 and (na(sentX2) or sentX2 != time)
+        sentX2 := time
+        alert(syminfo.ticker + " EXIT 2 (" + x2Txt + ") Kurs " + str.tostring(close, mt0) + " < SMA20 " +
+             str.tostring(sma20, mt0) + " – Close pruefen", alert.freq_all)
 if alTrade and msgs.size() > 0
     alert(msgs.join("\n"), alert.freq_once_per_bar_close)
 bool touch = boxValid and close[1] <= pTop and high >= pTop
 if alTouch and touch and not entryNow
     string tTxt = syminfo.ticker + " beruehrt Oberkante " + str.tostring(pTop, format.mintick)
     alert(tTxt + (why != "" ? " | gesperrt: " + why : " | Gates ok"), alert.freq_once_per_bar)
-if alMa and maWarn and not exitNow
-    string mTxt = syminfo.ticker + " intraday unter " + maName + " " + str.tostring(maLvl, format.mintick)
-    alert(mTxt + " | moeglicher Exit am Close: " + maRule, alert.freq_once_per_bar)
-alertcondition(maWarn and not exitNow, "V4.2 Warnung Exit-MA intraday",
-     "{{ticker}} intraday unter der Exit-MA (SMA10/SMA20) – Close pruefen")
-alertcondition(entryNow, "V4.2 Entry", "System+ V4.2 Entry {{ticker}} {{close}}")
-alertcondition(entryPre and inWin, "V4.2 Entry vor Handelsschluss",
-     "System+ V4.2 Entry vor Schluss {{ticker}} {{close}} – Close pruefen")
-alertcondition(exitNow, "V4.2 Exit komplett", "System+ V4.2 Exit {{ticker}} {{close}}")
-alertcondition(touch, "V4.2 Oberkante beruehrt", "{{ticker}} beruehrt die Box-Oberkante")
+
+// Einzelne Bedingungen (alternativ zu "Any alert() function call"; Ausloesung "Once per bar")
+alertcondition(entryPre, "V4.2 Entry intraday", "System+ V4.2 ENTRY {{ticker}} {{close}} – Close pruefen")
+alertcondition(liveBar and exit1, "V4.2 Exit 1 (Kurs < SMA10)", "System+ V4.2 EXIT 1 {{ticker}} {{close}} < SMA10 – Close pruefen")
+alertcondition(liveBar and exit2, "V4.2 Exit 2 (Kurs < SMA20)", "System+ V4.2 EXIT 2 {{ticker}} {{close}} < SMA20 – Close pruefen")

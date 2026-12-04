@@ -100,12 +100,13 @@ deshalb dieselbe Informationslage, nicht nur die Liste vor Börseneröffnung:
    Breakout-Signale, Treffer und Alarme erst in den letzten 15 Minuten vor Handelsschluss
    (Eingabe „Minuten vor Handelsschluss“, Schluss laut Session, sonst 16:00 New York); vorher und
    nach Schluss bleibt Signal 2 leer. Spalte „Zeitfenster aktiv (1/0)“ zeigt den Zustand.
-   Push-Alarm alternativ im Chart-Indikator `systemplus_v42.pine`: Bedingung „V4.2 Entry vor
-   Handelsschluss“ (seit 02.12.2026), Intervall 1D, Auslösung „Einmal pro Bar“. „V4.2 Entry“
-   löst erst nach Kerzenschluss aus und ist für den Entry zu spät.
-   Seit 02.12.2026 gehen nur Entry-Alarme durch: im Chart-Indikator ist bei „Any alert() function
-   call“ standardmäßig nur „Entry vor Handelsschluss“ an (Oberkante berührt aus), im Screener gibt es
-   nur noch den Alarm „V4.2 Entry vor Handelsschluss“ (Breakout + Gates + keine Earnings-Sperre). Der
+   **Push-Alarme (seit 04.12.2026) im Chart-Indikator `systemplus_v42.pine`**, ganze Handelszeit,
+   kein Zeitfenster: Alarm je Watchlist (V42_NYSE, V42_Nasdaq), Bedingung „System+ V4.2“ →
+   „Any alert() function call“, Intervall 1D, Session Regular. Meldet je Titel und Tag höchstens
+   einmal: **Entry** (Kurs über Oberkante, Gates ok), **Exit 1** (offene Position, Kurs < SMA10:
+   vor 1R Fail 100 %, ab 1R TP1 40 %), **Exit 2** (Kurs < SMA20: TP2 Rest bzw. 100 %). Alles
+   Hinweise auf der laufenden Kerze, verbindlich ist der Close. Exits gelten für die Position, die
+   der Indikator selbst führt. Der Stop (SMA10 vom Entry-Tag) liegt als Stop-Order beim Broker. Der
    Screener rechnet mit der laufenden Tageskerze: neue Pivot-Tiefs, ATR, 52W-Abstand zum aktuellen Kurs.
 3. **Prüfung im Chart-Indikator** `pine/systemplus_v42.pine` (verbindlich), Earnings-Sperre
    0–5 Tage nach / 1–2 Tage vor Earnings beachten, max. 3 Käufe nach niedrigstem ATR-Multiple.
