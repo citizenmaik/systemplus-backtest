@@ -1,16 +1,17 @@
 {
-  "files_written": 90,
-  "files_unchanged": 450,
+  "files_written": 110,
+  "files_unchanged": 538,
   "files_removed": 0,
-  "rows": 5506627,
-  "tickers": 2894,
-  "mode": "incremental",
-  "refetched": [
-    "CAN",
-    "INVZ",
-    "SNDK"
-  ],
+  "rows": 5514502,
+  "tickers": 2899,
+  "mode": "full",
+  "candidates": 5101,
+  "universe": 2899,
+  "new_in_universe": 5,
+  "excluded": 0,
+  "refetched": [],
   "no_data": 9,
+  "splits": 1345,
   "last_date": "2026-12-04",
-  "run_utc": "2026-12-05T03:43:12+00:00"
+  "run_utc": "2026-12-05T14:49:14+00:00"
 }
