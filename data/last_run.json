@@ -1,15 +1,14 @@
 {
-  "files_written": 113,
-  "files_unchanged": 535,
+  "files_written": 110,
+  "files_unchanged": 538,
   "files_removed": 0,
-  "rows": 5517371,
+  "rows": 5517388,
   "tickers": 2899,
   "mode": "incremental",
   "refetched": [
-    "APRE",
-    "RC"
+    "SCNI"
   ],
   "no_data": 12,
   "last_date": "2026-12-07",
-  "run_utc": "2026-12-08T05:45:23+00:00"
+  "run_utc": "2026-12-08T07:47:19+00:00"
 }
