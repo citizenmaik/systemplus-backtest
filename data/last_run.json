@@ -1,15 +1,14 @@
 {
-  "files_written": 220,
-  "files_unchanged": 428,
+  "files_written": 108,
+  "files_unchanged": 540,
   "files_removed": 0,
-  "rows": 5523120,
+  "rows": 5520875,
   "tickers": 2899,
   "mode": "incremental",
   "refetched": [
-    "LAB",
-    "SCNI"
+    "AIFC"
   ],
   "no_data": 12,
   "last_date": "2026-12-09",
-  "run_utc": "2026-12-10T05:45:23+00:00"
+  "run_utc": "2026-12-10T10:31:27+00:00"
 }
