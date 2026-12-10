@@ -75,6 +75,13 @@ Spalten: bereinigtes OHLCV, `raw_close`, `raw_volume`, `bar_no`, `avgvol30`, `do
   Kalender legen, ohne das Ende abzufangen. Signale des letzten Tages gegen eine Rechnung ohne die
   neue Regel vergleichen; fehlen dort plötzlich alle, ist es ein Randfehler, kein Marktbild.
 
+- **Earnings-Termine ohne Uhrzeit (behoben 10.12.2026):** Yahoo liefert sie als 00:00 UTC,
+  `scripts/earnings.py` speichert sie in New Yorker Zeit, also 19:00 (EST) bzw. 20:00 (EDT) am
+  Vortag (686 Termine). `earn_since` legte den Reaktionstag dadurch einen Tag zu früh. Beispiel NTAP:
+  Meldung 01.12.2026 nach Schluss, Yahoo „30.11. 19:00“, Backtest-Entry am 09.12. (Tag 6 statt 5),
+  den der Pine-Indikator korrekt sperrte. Jetzt: Folgetag, Meldung nach Börsenschluss (wie
+  TradingView). Auswirkung: nur dieser eine Trade, CAGR/DD unverändert (25,6 % / −17,0 %).
+
 - **Leere Yahoo-Antworten in `meta.csv` (behoben 28.11.2026):** Der *full*-Lauf vom 28.11.
   holte 1.500 Einträge neu, Yahoo lieferte ohne Fehlermeldung leere Daten, und `scripts/meta.py`
   überschrieb damit die alten Werte (Market Cap fehlte bei 1.514 statt 37 Titeln). Weil der Filter

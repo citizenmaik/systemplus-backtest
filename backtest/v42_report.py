@@ -7,7 +7,8 @@ Regeln V4.2 (Stand 27.10.2026):
   Gates      ATR % 4,5–10, 52W 10–30 % unter Hoch, Umsatz-YoY letztes gemeldetes Quartal > Quartal davor,
              kein Entry 0–5 Handelstage nach Earnings (Tag 0 = Reaktionstag, wie sinceEarn im Pine-Skript;
              seit 31.10.2026, Varianten: out/v42_earnings_varianten.csv),
-             kein Entry 1–2 Handelstage vor dem nächsten Earnings-Reaktionstag (seit 22.11.2026)
+             kein Entry 1–2 Handelstage vor dem nächsten Earnings-Reaktionstag (seit 22.11.2026);
+             Yahoo-Termine auf 00:00 UTC (ohne Uhrzeit) = Folgetag nach Börsenschluss (seit 10.12.2026)
   Notbremse  QQQE aktiv → 0,5 % statt 1 % Risiko
   Depot      Bestand am letzten Tag (Stück, Kurs, Werte, offener G/V) unter portfolio im JSON
   Zins       Cash verzinst mit 13-Wochen-T-Bill − 0,5 % (wie Broker-Guthabenzins), seit 02.11.2026
@@ -72,6 +73,15 @@ def earn_since(tr: pd.DataFrame, cal: pd.DatetimeIndex, until: bool = False) -> 
     Vor-Earnings-Sperre hätte jedes Signal der letzten zwei Kurstage verworfen (Fehler bis 28.11.2026)."""
     E = pd.read_csv(ROOT / "data" / "earnings.csv", keep_default_na=False, na_values=[""])
     E = E[E["date"].notna()].copy()
+    E["time"] = E["time"].fillna("16:00").replace("", "16:00")
+    # Yahoo liefert Termine ohne Uhrzeit als 00:00 UTC; in New York sind das 19:00 (EST) bzw. 20:00 (EDT)
+    # am Vortag. Diese Termine liegen damit einen Tag zu früh (z. B. NTAP: Meldung 01.12.2026 nach Schluss,
+    # Yahoo 30.11. 19:00). Korrektur: Folgetag, Meldung nach Börsenschluss (wie TradingView; seit 10.12.2026).
+    ts = pd.to_datetime(E["date"] + " " + E["time"], errors="coerce")
+    utc = ts.dt.tz_localize("America/New_York", ambiguous="NaT", nonexistent="NaT").dt.tz_convert("UTC")
+    mid = ((utc.dt.hour == 0) & (utc.dt.minute == 0)).to_numpy()
+    E.loc[mid, "date"] = utc[mid].dt.strftime("%Y-%m-%d")
+    E.loc[mid, "time"] = "16:00"
     E["d"] = pd.to_datetime(E["date"])
     if len(cal) and E["d"].max() > cal[-1]:
         cal = cal.append(_nyse_days(cal[-1] + pd.Timedelta(days=1), E["d"].max() + pd.Timedelta(days=10)))
