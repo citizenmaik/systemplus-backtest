@@ -1,12 +1,19 @@
 {
-  "files_written": 0,
-  "files_unchanged": 648,
+  "files_written": 218,
+  "files_unchanged": 538,
   "files_removed": 0,
-  "rows": 5528841,
-  "tickers": 2899,
-  "mode": "incremental",
-  "refetched": [],
-  "no_data": 14,
+  "rows": 5538430,
+  "tickers": 2906,
+  "mode": "full",
+  "candidates": 5099,
+  "universe": 2906,
+  "new_in_universe": 7,
+  "excluded": 0,
+  "refetched": [
+    "SCNI"
+  ],
+  "no_data": 13,
+  "splits": 1363,
   "last_date": "2026-12-11",
-  "run_utc": "2026-12-12T11:55:52+00:00"
+  "run_utc": "2026-12-12T21:08:26+00:00"
 }
