@@ -1,19 +1,15 @@
 {
-  "files_written": 218,
-  "files_unchanged": 538,
+  "files_written": 205,
+  "files_unchanged": 551,
   "files_removed": 0,
-  "rows": 5538430,
+  "rows": 5542217,
   "tickers": 2906,
-  "mode": "full",
-  "candidates": 5099,
-  "universe": 2906,
-  "new_in_universe": 7,
-  "excluded": 0,
+  "mode": "incremental",
   "refetched": [
+    "NXTC",
     "SCNI"
   ],
-  "no_data": 13,
-  "splits": 1363,
-  "last_date": "2026-12-11",
-  "run_utc": "2026-12-12T21:08:26+00:00"
+  "no_data": 14,
+  "last_date": "2026-12-15",
+  "run_utc": "2026-12-15T16:06:25+00:00"
 }
