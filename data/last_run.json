@@ -1,15 +1,16 @@
 {
-  "files_written": 116,
-  "files_unchanged": 640,
+  "files_written": 6,
+  "files_unchanged": 750,
   "files_removed": 0,
-  "rows": 5542328,
+  "rows": 5542334,
   "tickers": 2906,
   "mode": "incremental",
   "refetched": [
     "ACH",
-    "SCNI"
+    "SHEL",
+    "SITC"
   ],
   "no_data": 13,
   "last_date": "2026-12-15",
-  "run_utc": "2026-12-16T07:37:39+00:00"
+  "run_utc": "2026-12-16T09:54:31+00:00"
 }
