@@ -2,13 +2,14 @@
   "files_written": 115,
   "files_unchanged": 641,
   "files_removed": 0,
-  "rows": 5546754,
+  "rows": 5547769,
   "tickers": 2906,
   "mode": "incremental",
   "refetched": [
-    "SCNI"
+    "SCNI",
+    "ZYN"
   ],
-  "no_data": 15,
-  "last_date": "2026-12-17",
-  "run_utc": "2026-12-18T05:45:20+00:00"
+  "no_data": 14,
+  "last_date": "2026-12-18",
+  "run_utc": "2026-12-18T13:49:56+00:00"
 }
