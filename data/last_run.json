@@ -1,12 +1,17 @@
 {
-  "files_written": 3,
-  "files_unchanged": 753,
+  "files_written": 140,
+  "files_unchanged": 616,
   "files_removed": 0,
-  "rows": 5547774,
+  "rows": 5551173,
   "tickers": 2906,
   "mode": "incremental",
-  "refetched": [],
+  "refetched": [
+    "CAN",
+    "DVLT",
+    "IP",
+    "ZYN"
+  ],
   "no_data": 19,
   "last_date": "2026-12-18",
-  "run_utc": "2026-12-19T01:25:41+00:00"
+  "run_utc": "2026-12-19T05:44:36+00:00"
 }
