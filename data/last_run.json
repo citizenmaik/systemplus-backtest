@@ -1,17 +1,19 @@
 {
-  "files_written": 140,
-  "files_unchanged": 616,
+  "files_written": 109,
+  "files_unchanged": 755,
   "files_removed": 0,
-  "rows": 5551173,
-  "tickers": 2906,
-  "mode": "incremental",
+  "rows": 5566495,
+  "tickers": 2918,
+  "mode": "full",
+  "candidates": 5095,
+  "universe": 2918,
+  "new_in_universe": 12,
+  "excluded": 0,
   "refetched": [
-    "CAN",
-    "DVLT",
-    "IP",
-    "ZYN"
+    "CAN"
   ],
   "no_data": 19,
+  "splits": 1381,
   "last_date": "2026-12-18",
-  "run_utc": "2026-12-19T05:44:36+00:00"
+  "run_utc": "2026-12-19T11:07:05+00:00"
 }
