@@ -5,7 +5,7 @@ indicator("System+ V4.2", overlay = true, max_bars_back = 600,
 
 // System+ V4.2, Stand 22.11.2026
 // Gates: Pivot-Box 3/3 (Hoehe max 3 ATR), erster Close ueber Oberkante,
-// Close > SMA10, ATR % 4.5-10, 52W 10-30 % unter Hoch,
+// Close > SMA10, ATR % 4.5-10, 52W 10-30 % unter Hoch (in der Box zum Kurs = Oberkante),
 // Umsatz-YoY letztes Quartal > Umsatz-YoY Quartal davor
 // (eigene Rechnung aus 6 Quartalen; fehlen sie, z. B. nach IPO: TV-Wachstumsrate, Anzeige "(TV)"; seit 01.11.2026),
 // kein Entry 0-5 Handelstage nach Earnings (Tag 0 = erste Kerze mit den Zahlen; seit 31.10.2026),
@@ -219,9 +219,16 @@ bool preEarn = preEarnMax > 0 and not na(untilEarn) and untilEarn <= preEarnMax 
 bool earnOk = not useEarn or (not postEarn and not preEarn)
 
 // ---------- Gates ----------
+// Wie Pine Screener und Backtest: Breakout heute -> Werte zum Close. In Box -> Werte bei Kurs = Oberkante
+// (Kurs beim spaeteren Breakout), sonst zeigt "ok" in der Box Werte, die beim Breakout nicht mehr gelten.
+bool brkNow = brk and close > sma10
+bool inBoxNow = boxValid and close <= pTop and close >= pBot
+float refPx = brkNow ? close : inBoxNow ? pTop : close
+float atrPctRef = 100 * atr / refPx
+float off52Ref = 100 * (refPx / hi252 - 1)
 bool aboveMa = close > sma10
-bool atrOk = atrPct >= atrPctMin and atrPct <= atrPctMax
-bool w52Ok = not na(off52) and off52 <= -w52Min and off52 >= -w52Max
+bool atrOk = atrPctRef >= atrPctMin and atrPctRef <= atrPctMax
+bool w52Ok = not na(off52Ref) and off52Ref <= -w52Min and off52Ref >= -w52Max
 bool cbBlock = cbOn and cbMode == "kein Entry"
 bool cbOk = not cbBlock
 float riskNow = cbOn and not cbBlock ? cbRiskPct : riskPct
@@ -234,10 +241,10 @@ f_sgn(float v, string fmt) =>
 f_why() =>
     array<string> a = array.new<string>()
     if not atrOk
-        a.push("ATR " + str.tostring(atrPct, "0.0") + " % (" + str.tostring(atrPctMin, "0.0#") + "-" +
+        a.push("ATR " + str.tostring(atrPctRef, "0.0") + " % (" + str.tostring(atrPctMin, "0.0#") + "-" +
              str.tostring(atrPctMax, "0.#") + ")")
     if not w52Ok
-        a.push(na(off52) ? "52W: < 1 Jahr Kursdaten" : "52W " + str.tostring(off52, "0") + " % (-" +
+        a.push(na(off52Ref) ? "52W: < 1 Jahr Kursdaten" : "52W " + str.tostring(off52Ref, "0") + " % (-" +
              str.tostring(w52Min, "0.#") + " bis -" + str.tostring(w52Max, "#") + ")")
     if not cbOk
         a.push("Notbremse")
@@ -546,13 +553,13 @@ if showTable and barstate.islast
         r := f_row(r, "Box", boxTxt, boxValid ? ok : neu, sz)
 
         // Gates: eine Zeile, Werte im Tooltip (oder ausgeklappt)
-        string atrTxt = str.tostring(atrPct, "0.0") + " % (" + str.tostring(atrPctMin, "0.0")
+        string atrTxt = str.tostring(atrPctRef, "0.0") + " % (" + str.tostring(atrPctMin, "0.0")
         atrTxt += "-" + str.tostring(atrPctMax, "0.#") + ")"
-        string w52Txt = (na(off52) ? "-" : str.tostring(off52, "0") + " %")
+        string w52Txt = (na(off52Ref) ? "-" : str.tostring(off52Ref, "0") + " %")
         w52Txt += " (" + str.tostring(w52Min, "0.#") + "-" + str.tostring(w52Max, "#") + ")"
         string revTxt = revKnown ? f_sgn(yoy0, "0") + " % vs. " + f_sgn(yoy1, "0") + " %" + revTag :
              "keine Daten (" + str.tostring(nq) + " Q)"
-        string gTip = "ATR " + atrTxt + "\n52W " + w52Txt + "\nUmsatz YoY " + revTxt
+        string gTip = (inBoxNow and not brkNow ? "Werte bei Kurs = Oberkante " + str.tostring(pTop, mt) + "\n" : "") + "ATR " + atrTxt + "\n52W " + w52Txt + "\nUmsatz YoY " + revTxt
         gTip += "\nUeber SMA10: " + (aboveMa ? "ja" : "nein")
         gTip += "\nEarnings-Sperre: " + (not useEarn ? "aus" : postEarn ? "aktiv (Tag " + str.tostring(sinceEarn) + " nach)" :
              preEarn ? "aktiv (" + str.tostring(untilEarn) + " T vor Reaktionstag)" : "nein")
