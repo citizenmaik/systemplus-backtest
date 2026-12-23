@@ -1,15 +1,14 @@
 {
-  "files_written": 108,
-  "files_unchanged": 756,
+  "files_written": 1,
+  "files_unchanged": 863,
   "files_removed": 0,
-  "rows": 5568313,
+  "rows": 5568317,
   "tickers": 2918,
   "mode": "incremental",
   "refetched": [
-    "CAN",
-    "IMTE"
+    "CAN"
   ],
   "no_data": 20,
   "last_date": "2026-12-22",
-  "run_utc": "2026-12-23T05:46:14+00:00"
+  "run_utc": "2026-12-23T11:22:44+00:00"
 }
