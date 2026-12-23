@@ -1,17 +1,19 @@
 """System+ v3.8 – Exits nach M2 und Kontosimulation.
 
+SMA9/SMA21 (seit 23.12.2026, vorher 10/20) stehen in den Spalten sma10/sma20, Längen: signals.P.
+
 M2 (wie f_step im Indikator, Modell-Index 1), ab dem Tag nach dem Entry:
-  1. Tief ≤ SL (SMA10 vom Entry-Tag)   → Rest raus zu min(Open, SL)
+  1. Tief ≤ SL (SMA9 vom Entry-Tag)   → Rest raus zu min(Open, SL)
   2. Hoch ≥ Entry + 1R                 → 1R erreicht
-  3. 1R nicht erreicht und Close < SMA10 → 100 % raus zum Close (Fail)
-  4. sonst: Close < SMA10 und TP1 offen → 40 % raus (TP1); Close < SMA20 → Rest raus (TP2)
+  3. 1R nicht erreicht und Close < SMA9 → 100 % raus zum Close (Fail)
+  4. sonst: Close < SMA9 und TP1 offen → 40 % raus (TP1); Close < SMA21 → Rest raus (TP2)
 """
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
 
-# SL am Entry-Tag: "sma10" = SMA10 (Standard), "low" = Tief der Entry-Kerze (Rückfall SMA10, wenn Tief ≥ Close)
+# SL am Entry-Tag: "sma10" = SMA9 (Standard), "low" = Tief der Entry-Kerze (Rückfall SMA9, wenn Tief ≥ Close)
 STOP_MODE = "sma10"
 
 

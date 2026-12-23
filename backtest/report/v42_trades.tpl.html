@@ -42,7 +42,7 @@ tr.sel td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 </style>
 <div class="wrap">
 <header><h1>System+ V4.2 Trades</h1>
-<p class="sub">Backtest 02.01.2019 bis __LAST_DE__ · ganzer Markt (Nasdaq + NYSE), Kurs &gt; 5, Market Cap &gt; 300 Mio., Volumen &gt; 1 Mio. · Gates: ATR 4,5–10 %, 52W 10–30 %, Box ≤ 3 ATR, Umsatz-Beschleunigung, kein Entry 0–5 Tage nach und 1–2 Tage vor Earnings · 1 % Risiko, 0,5 % bei aktiver Notbremse · Deckel 15 % · max. 3 Käufe pro Tag · Zins auf Cash (T-Bill − 0,5 %) · Start 10.000 USD</p></header>
+<p class="sub">Backtest 02.01.2019 bis __LAST_DE__ · ganzer Markt (Nasdaq + NYSE), Kurs &gt; 5, Market Cap &gt; 300 Mio., Volumen &gt; 1 Mio. · Gates: ATR 4,5–10 %, 52W 10–30 %, Box ≤ 3 ATR, Umsatz-Beschleunigung, kein Entry 0–5 Tage nach und 1–2 Tage vor Earnings · Stop und Exits an SMA 9/21 (seit 23.12.2026 statt 10/20, rückwirkend für alle Jahre gerechnet) · 1 % Risiko, 0,5 % bei aktiver Notbremse · Deckel 15 % · max. 3 Käufe pro Tag · Zins auf Cash (T-Bill − 0,5 %) · Start 10.000 USD</p></header>
 <section class="kpis" id="kpis"></section>
 <section><h2 id="ph">Depot</h2>
 <div class="kpis" id="pk" style="margin-bottom:8px"></div>
@@ -77,7 +77,7 @@ tr.sel td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 <div class="scroll" style="margin-top:8px;max-height:60vh"><table id="st"></table></div>
 <p class="note" style="margin-top:6px">Signale, die alle V4.2-Gates erfüllten, aber nicht oder nicht in voller Größe gekauft wurden. „Ergebnis (hypoth.)“ zeigt, was der Trade nach M2 gebracht hätte. Folgt dem Jahresfilter oben.</p>
 </section>
-<p class="note">Ergebnis R und % enthalten Teilverkäufe (TP1 40 %, Rest TP2) und bei offenen Trades den Close vom __LAST_DE__. Ergebnis USD = Stück × Risiko je Aktie × R. Exits: SL = Stop (SMA10 vom Entry-Tag), Fail = Close unter SMA10 vor 1R, TP1 = erster Close unter SMA10 nach 1R (40 %), TP2 = Close unter SMA20 (Rest; gilt auch vor 1R, wenn die SMA20 über der SMA10 liegt). Universum: heute gelistete Titel (ohne delistete), Kurse splitbereinigt, ohne Gebühren und Slippage.</p>
+<p class="note">Ergebnis R und % enthalten Teilverkäufe (TP1 40 %, Rest TP2) und bei offenen Trades den Close vom __LAST_DE__. Ergebnis USD = Stück × Risiko je Aktie × R. Exits: SL = Stop (SMA9 vom Entry-Tag), Fail = Close unter SMA9 vor 1R, TP1 = erster Close unter SMA9 nach 1R (40 %), TP2 = Close unter SMA21 (Rest; gilt auch vor 1R, wenn die SMA21 über der SMA9 liegt). Universum: heute gelistete Titel (ohne delistete), Kurse splitbereinigt, ohne Gebühren und Slippage.</p>
 </div>
 <script>
 const A=__DATA__, D=A.trades, Y=A.years;

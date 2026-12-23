@@ -2,7 +2,7 @@
 
 H5 Chart/Trend
   tt_ok         Trend-Template: Close > SMA50 > SMA150 > SMA200, SMA200 steigt (20 T), Close ≥ 1,3 × 52W-Tief
-  prior_bases   Anzahl früherer Pivot-Breakouts (Close > SMA10) in den letzten 126 Tagen
+  prior_bases   Anzahl früherer Pivot-Breakouts (Close > SMA9) in den letzten 126 Tagen
   higher_low    aktuelle Box-Unterkante > vorherige Box-Unterkante (steigende Tiefs)
   adv_6m        Anstieg vom 6-Monats-Tief bis zum Close in %
 H6 Führung
@@ -78,7 +78,7 @@ def build(x: pd.DataFrame) -> pd.DataFrame:
 
 def pullback_entries(x: pd.DataFrame, sig: pd.DataFrame, days: int = 5) -> pd.DataFrame:
     """Kauf bei Schwäche: nach dem Breakout-Signal ein Limit auf Höhe der Box-Oberkante,
-    gültig `days` Tage. Fill zu min(Open, Oberkante), Stop = SMA10 am Fill-Tag (muss < Fill sein).
+    gültig `days` Tage. Fill zu min(Open, Oberkante), Stop = SMA9 am Fill-Tag (muss < Fill sein).
     Gibt je Signal den Fill-Index (in x) und den Fill-Kurs zurück, sonst NaN."""
     res = []
     pos = {t: g.index.to_numpy() for t, g in x.groupby("ticker", sort=False)}

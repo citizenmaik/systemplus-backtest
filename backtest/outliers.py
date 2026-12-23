@@ -1,7 +1,7 @@
 """Was haben die großen Gewinner am Entry-Tag gemeinsam? (Gesamtmarkt, 25.10.2026)
 
 Vorgehen gegen Data-Mining:
-  * Alle Pivot-Breakouts im Screener-Universum (Close > SMA10), Exits nach M2.
+  * Alle Pivot-Breakouts im Screener-Universum (Close > SMA9), Exits nach M2.
   * Ticker per CRC32 in Hälfte A (Suche) und B (Prüfung) geteilt; B zusätzlich nach Zeit.
   * Schwellen nur aus A, Prüfung nur auf B.
   * Danach wenige, vorab festgelegte Varianten im Konto (1 Neukauf/Tag, 1 % Risiko).

@@ -4,8 +4,8 @@ Pro Ticker und Tag:
   Pivot-Box   Oberkante = letztes bestätigtes Swing-High, Unterkante = letztes Swing-Low
               (je 3 Kerzen links/rechts, Dochte), Höhe ≤ 3 × ATR(14) vom Vortag.
               Breakout = erster Close > Oberkante (Vortag ≤ Oberkante); eine Oberkante löst
-              nur einmal aus (verbraucht, sobald Close > Oberkante UND Close > SMA10).
-  Gates       ATR-Multiple (Close − SMA10) / ATR ≤ 2,5 · SL-Abstand ≤ 10 % ·
+              nur einmal aus (verbraucht, sobald Close > Oberkante UND Close > SMA9).
+  Gates       ATR-Multiple (Close − SMA9) / ATR ≤ 2,5 · SL-Abstand ≤ 10 % ·
               Close 10–30 % unter höchstem Hoch 252 · Notbremse QQQE aus ·
               Führung: RS-Rating ≥ 80 oder Sektor Platz 1
   Screener    Kurs > 5 · Market Cap > 500 Mio. · Ø Vol 30 T > 1 Mio. · ATR14 2,5–10 % ·
@@ -49,7 +49,9 @@ YAHOO_MAP = {
     "Healthcare": "XLV", "Industrials": "XLI", "Basic Materials": "XLB", "Utilities": "XLU",
 }
 
-P = dict(piv=3, atr_len=14, box_atr=3.0, fast=10, slow=20, atr_mult=2.5, sl_pct=10.0,
+# SMA-Längen: 9/21 seit 23.12.2026 (vorher 10/20). Die Spalten heißen weiter sma10/sma20 (= schnelle/langsame SMA),
+# weil backtest/research/ sie unter diesem Namen liest; maßgeblich sind fast/slow hier.
+P = dict(piv=3, atr_len=14, box_atr=3.0, fast=9, slow=21, atr_mult=2.5, sl_pct=10.0,
          w52=(10.0, 30.0), rs_min=80, sec_max=1,
          price=5.0, mcap=500e6, avgvol=1e6, atr_band=(2.5, 10.0), float_min=70.0, w52_screen=30.0)
 
@@ -108,7 +110,7 @@ def per_ticker(g: pd.DataFrame) -> pd.DataFrame:
     cross = (c > top) & (prev_c <= top)
     cand = has_box & (height <= P["box_atr"]) & cross            # pivBreak ohne „verbraucht“
     consume = cand & (c > sma10)                                  # verbraucht die Oberkante
-    # je Oberkante (top_bar) zählt nur der erste Breakout mit Close > SMA10
+    # je Oberkante (top_bar) zählt nur der erste Breakout mit Close > SMA9
     seg = pd.Series(top_bar)
     first = consume & (pd.Series(consume.astype(int)).groupby(seg).cumsum().to_numpy() == 1)
 
@@ -224,7 +226,7 @@ def build(start: str = "2019-01-01", verbose: bool = True) -> pd.DataFrame:
 if __name__ == "__main__":
     x = build()
     s = x[x["entry_sig"]]
-    print(f"Breakouts mit Close > SMA10: {len(s):,}")
+    print(f"Breakouts mit Close > SMA9: {len(s):,}")
     for col in ["g_screen", "g_atr", "g_sl", "g_52w", "g_cb", "g_lead"]:
         print(f"  {col}: {s[col].mean():.1%}")
     full = s[s[["g_screen", "g_atr", "g_sl", "g_52w", "g_cb", "g_lead"]].all(axis=1)]

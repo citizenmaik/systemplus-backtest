@@ -1,10 +1,10 @@
 //@version=6
 indicator("System+ V4.2 Screener", overlay = false, max_bars_back = 500)
 
-// Pine Screener fuer System+ V4.2, Stand 22.11.2026
+// Pine Screener fuer System+ V4.2, Stand 23.12.2026 (SMA 9 statt 10)
 // Ablauf: TradingView-Screener (Universum) -> Watchlist -> dieser Pine Screener
 // -> Chart-Indikator "System+ V4.2" (verbindlich).
-// Signal 2 = Breakout heute: erster Close ueber Pivot-Oberkante, Close > SMA10.
+// Signal 2 = Breakout heute: erster Close ueber Pivot-Oberkante, Close > SMA9.
 // Signal 1 = In Box: gueltige Pivot-Box, Kurs zwischen Unter- und Oberkante.
 // V4.2-Gates: ATR % 4.5-10 (10 = Grenze aus dem TV-Screener),
 // 52W 10-30 % unter Hoch, Umsatz-YoY letztes Quartal > Umsatz-YoY Quartal davor.
@@ -41,7 +41,7 @@ const string GB = "Pivot-Box (= Chart-Indikator)"
 int pivLen = input.int(3, "Pivot-Laenge", minval = 1, group = GB)
 float maxBoxAtr = input.float(3.0, "Max. Box-Hoehe (x ATR)", step = 0.1, group = GB)
 int atrLen = input.int(14, "ATR-Laenge", group = GB)
-int fastLen = input.int(10, "Fast MA (SL)", group = GB)
+int fastLen = input.int(9, "Fast MA (SL)", group = GB)
 
 const string GG = "V4.2-Gates (= Chart-Indikator)"
 float atrPctMin = input.float(4.5, "Min. ATR %", step = 0.1, group = GG)
@@ -62,7 +62,7 @@ string revMiss = input.string("kein Entry", "Ohne Umsatzdaten",
 
 // ---------- Grundgroessen ----------
 float atr = ta.atr(atrLen)
-float sma10 = ta.sma(close, fastLen)
+float maFast = ta.sma(close, fastLen)
 float hi252 = ta.highest(high, 252)
 float off52 = 100 * (close / hi252 - 1)
 float atrPct = 100 * atr / close
@@ -84,12 +84,12 @@ bool hasBox = not na(pTop) and not na(pBot) and pBot < pTop
 bool boxUsed = pTopBar == pUsedBar
 bool boxValid = hasBox and boxH <= maxBoxAtr and not boxUsed
 bool brk = boxValid and close > pTop and close[1] <= pTop
-bool aboveMa = close > sma10
+bool aboveMa = close > maFast
 bool brkToday = brk and aboveMa
 float topNow = pTop
 float botNow = pBot
 bool inBox = boxValid and close <= topNow and close >= botNow
-// Oberkante verbraucht, sobald Close > Oberkante und Close > SMA10
+// Oberkante verbraucht, sobald Close > Oberkante und Close > SMA9
 if brkToday
     pUsedBar := pTopBar
 
@@ -230,8 +230,8 @@ bool hit = boxHit and (not gateFilter or gatesOk)
 int signal = brkSig ? 2 : inBox ? 1 : 0
 
 // Sortierung / Sizing
-float atrMult = (close - sma10) / atr
-float slPct = 100 * (close - sma10) / close
+float atrMult = (close - maFast) / atr
+float slPct = 100 * (close - maFast) / close
 float distTop = inBox ? 100 * (topNow / close - 1) : na
 float accel = revKnown ? yoy0 - yoy1 : na
 float eDays = na(earnings.future_time) ? na : (earnings.future_time - timenow) / 86400000.0

@@ -1,9 +1,9 @@
 """System+ V4.2 – Backtest-Bericht für die Seite „System+ V4.2 Trades“.
 
-Regeln V4.2 (Stand 27.10.2026):
+Regeln V4.2 (Stand 23.12.2026: SMA 9/21 statt 10/20, Längen in signals.P):
   Universum  Kurs > 5, Ø-Volumen 30 T > 1 Mio, Market Cap > 300 Mio (oder unbekannt), Float > 70 % (oder unbekannt);
              Market Cap zum damaligen Stand (SEC-Aktienzahl, pit_meta.py), ohne SEC-Wert heutiger Stand; Float heutiger Stand (meta.csv)
-  Setup      Pivot-Box 3/3, Höhe ≤ 3 ATR, erster Close > Oberkante und > SMA10 (entry_sig)
+  Setup      Pivot-Box 3/3, Höhe ≤ 3 ATR, erster Close > Oberkante und > SMA9 (entry_sig)
   Gates      ATR % 4,5–10, 52W 10–30 % unter Hoch, Umsatz-YoY letztes gemeldetes Quartal > Quartal davor,
              kein Entry 0–5 Handelstage nach Earnings (Tag 0 = Reaktionstag, wie sinceEarn im Pine-Skript;
              seit 31.10.2026, Varianten: out/v42_earnings_varianten.csv),
@@ -13,8 +13,8 @@ Regeln V4.2 (Stand 27.10.2026):
   Depot      Bestand am letzten Tag (Stück, Kurs, Werte, offener G/V) unter portfolio im JSON
   Zins       Cash verzinst mit 13-Wochen-T-Bill − 0,5 % (wie Broker-Guthabenzins), seit 02.11.2026
   Konto      1 % Risiko, 15 % Deckel, max. 3 Käufe/Tag nach niedrigstem ATR-Multiple, eine Position je Titel, Start 10.000
-  Exits M2   SL = SMA10 am Entry-Tag; vor 1R Close < SMA10 alles; ab 1R Close < SMA10 40 %, Close < SMA20 Rest
-             Close < SMA20 gilt auch vor 1R (SMA20 über SMA10 → dort alles raus), Varianten: out/v42_sma20_varianten.csv
+  Exits M2   SL = SMA9 am Entry-Tag; vor 1R Close < SMA9 alles; ab 1R Close < SMA9 40 %, Close < SMA21 Rest
+             Close < SMA21 gilt auch vor 1R (SMA21 über SMA9 → dort alles raus), Varianten (noch mit 10/20): out/v42_sma20_varianten.csv
 
 Ausgabe: backtest/out/v42_report.json (Trades, Jahre, Wochenkurve vs. QQQ/SPY, nicht gekaufte Signale, Kennzahlen).
 Aufruf:  python backtest/v42_report.py

@@ -94,6 +94,29 @@ Spalten: bereinigtes OHLCV, `raw_close`, `raw_volume`, `bar_no`, `avgvol30`, `do
   vorigen Commit wiederherstellen. Springt die Tradezahl im Bericht ohne Regeländerung, zuerst
   `git diff` auf `data/meta.csv` ansehen.
 
+## SMA 9/21 statt 10/20 (seit 23.12.2026)
+
+Schnelle SMA 9 (Entry-Bedingung, SL, ATR-Multiple, Fail, TP1), langsame SMA 21 (TP2). Längen:
+`fast`/`slow` in `backtest/signals.py`, `fastLen`/`slowLen` in beiden `pine/systemplus_v42*.pine` –
+immer gemeinsam ändern. Die Spalten im Backtest heißen weiter `sma10`/`sma20`.
+
+Backtest 2019 bis 21.12.2026 (Lauf vom 23.12.2026; der 22.12. war unvollständig):
+
+| Variante | CAGR | Max. DD | Sharpe |
+|---|---|---|---|
+| SMA 10/20 (bis 22.12.2026) | 26,3 % | −17,0 % | 1,21 |
+| **SMA 9/21** | 29,6 % | −16,7 % | 1,35 |
+| SMA 9/20 | 30,3 % | −16,5 % | 1,36 |
+| SMA 9/22 | 29,4 % | −17,1 % | 1,33 |
+| SMA 8/21 | 28,8 % | −17,7 % | 1,33 |
+| SMA 10/21 | 25,9 % | −17,8 % | 1,20 |
+| EMA 10/20 | 21,8 % | −21,8 % | 1,04 |
+| EMA 9/21 | 22,2 % | −21,1 % | 1,04 |
+
+Vorsicht: an denselben Daten ausgewählt. Die Summe in R ist mit 9/21 nicht höher (289 statt 296 R,
+geschlossene Trades); der Vorsprung entsteht über Positionsgröße, Cash-Belegung und Zinseszins.
+Ältere Ergebnisse in `backtest/out/v4*.csv` und die Zahlen in den Merkpunkten stammen noch aus 10/20.
+
 ## Live-Ablauf V4.2 (ab 01.12.2026, „Weg 1“)
 
 Der Backtest entscheidet mit dem **Schlusskurs des Breakout-Tages** (Box, Gates, Signal). Live gilt
@@ -110,10 +133,10 @@ deshalb dieselbe Informationslage, nicht nur die Liste vor Börseneröffnung:
    **Push-Alarme (seit 04.12.2026) im Chart-Indikator `systemplus_v42.pine`**, ganze Handelszeit,
    kein Zeitfenster: Alarm je Watchlist (V42_NYSE, V42_Nasdaq), Bedingung „System+ V4.2“ →
    „Any alert() function call“, Intervall 1D, Session Regular. Meldet je Titel und Tag höchstens
-   einmal: **Entry** (Kurs über Oberkante, Gates ok), **Exit 1** (offene Position, Kurs < SMA10:
-   vor 1R Fail 100 %, ab 1R TP1 40 %), **Exit 2** (Kurs < SMA20: TP2 Rest bzw. 100 %). Alles
+   einmal: **Entry** (Kurs über Oberkante, Gates ok), **Exit 1** (offene Position, Kurs < SMA9:
+   vor 1R Fail 100 %, ab 1R TP1 40 %), **Exit 2** (Kurs < SMA21: TP2 Rest bzw. 100 %). Alles
    Hinweise auf der laufenden Kerze, verbindlich ist der Close. Exits gelten für die Position, die
-   der Indikator selbst führt. Der Stop (SMA10 vom Entry-Tag) liegt als Stop-Order beim Broker. Der
+   der Indikator selbst führt. Der Stop (SMA9 vom Entry-Tag) liegt als Stop-Order beim Broker. Der
    Screener rechnet mit der laufenden Tageskerze: neue Pivot-Tiefs, ATR, 52W-Abstand zum aktuellen Kurs.
 3. **Prüfung im Chart-Indikator** `pine/systemplus_v42.pine` (verbindlich), Earnings-Sperre
    0–5 Tage nach / 1–2 Tage vor Earnings beachten, max. 3 Käufe nach niedrigstem ATR-Multiple.
