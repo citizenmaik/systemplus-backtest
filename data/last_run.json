@@ -1,14 +1,19 @@
 {
-  "files_written": 4,
-  "files_unchanged": 860,
+  "files_written": 58,
+  "files_unchanged": 863,
   "files_removed": 0,
-  "rows": 5569645,
-  "tickers": 2918,
-  "mode": "incremental",
+  "rows": 5570833,
+  "tickers": 2919,
+  "mode": "full",
+  "candidates": 5088,
+  "universe": 2919,
+  "new_in_universe": 1,
+  "excluded": 0,
   "refetched": [
     "CAN"
   ],
   "no_data": 20,
+  "splits": 1375,
   "last_date": "2026-12-24",
-  "run_utc": "2026-12-26T02:25:37+00:00"
+  "run_utc": "2026-12-26T12:03:09+00:00"
 }
