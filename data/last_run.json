@@ -1,14 +1,18 @@
 {
-  "files_written": 9,
-  "files_unchanged": 912,
+  "files_written": 116,
+  "files_unchanged": 805,
   "files_removed": 0,
-  "rows": 5576125,
+  "rows": 5579468,
   "tickers": 2919,
   "mode": "incremental",
   "refetched": [
-    "CAN"
+    "BOXL",
+    "CAN",
+    "FFAI",
+    "KTTA",
+    "SES"
   ],
-  "no_data": 22,
-  "last_date": "2026-12-29",
-  "run_utc": "2026-12-30T02:47:51+00:00"
+  "no_data": 21,
+  "last_date": "2026-12-30",
+  "run_utc": "2026-12-31T02:51:37+00:00"
 }
