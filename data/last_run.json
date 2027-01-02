@@ -1,6 +1,6 @@
 {
-  "files_written": 4,
-  "files_unchanged": 917,
+  "files_written": 0,
+  "files_unchanged": 921,
   "files_removed": 0,
   "rows": 5582348,
   "tickers": 2919,
@@ -10,5 +10,5 @@
   ],
   "no_data": 21,
   "last_date": "2026-12-31",
-  "run_utc": "2027-01-02T02:46:11+00:00"
+  "run_utc": "2027-01-02T05:45:09+00:00"
 }
